@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>掠过 Skim · 安静地跳过开屏广告</title>
+<meta name="description" content="掠过（Skim）是一个在本地运行的 Android 工具，自动识别并点击应用内的「跳过」按钮。不联网、不截图、不上传任何数据。">
+<meta name="robots" content="index,follow">
+<style>
+  :root{
+    --bg:#0B0D14; --bg2:#0F131E; --card:#151926; --line:#232838;
+    --ink:#F2F4F9; --muted:#8B91A3; --acc:#7C82FF; --acc2:#5B62E8;
+    --ok:#4ADE80;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+    line-height:1.7; -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 22px}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:10;backdrop-filter:blur(14px);
+      background:rgba(11,13,20,.72);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.08em}
+  .mark{width:26px;height:26px;border-radius:8px;
+        background:linear-gradient(135deg,#34375E,#16182A);
+        display:grid;place-items:center;font-size:13px;color:#fff}
+  nav .links{display:flex;gap:22px;font-size:14px;color:var(--muted)}
+  nav .links a:hover{color:var(--ink)}
+
+  /* hero */
+  header{position:relative;overflow:hidden;padding:86px 0 64px}
+  header::before{content:"";position:absolute;inset:-40% -20% auto;height:520px;
+    background:radial-gradient(60% 60% at 50% 0%,rgba(124,130,255,.28),transparent 70%);
+    filter:blur(20px);pointer-events:none}
+  .hero{position:relative;text-align:center}
+  .kicker{font-size:12px;letter-spacing:.32em;color:var(--acc);font-weight:700}
+  h1{font-size:clamp(44px,7vw,76px);font-weight:800;letter-spacing:-.01em;margin:14px 0 8px}
+  h1 span{background:linear-gradient(180deg,#FFFFFF,#A9AEFF);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{color:var(--muted);font-size:clamp(15px,2vw,18px);max-width:640px;margin:0 auto}
+  .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:16px;
+       font-weight:700;font-size:15px;transition:.2s;border:1px solid transparent}
+  .btn-main{background:linear-gradient(180deg,var(--acc),var(--acc2));color:#fff;
+            box-shadow:0 12px 30px -12px rgba(124,130,255,.9)}
+  .btn-main:hover{transform:translateY(-2px)}
+  .btn-ghost{border-color:var(--line);color:var(--ink);background:#11151F}
+  .btn-ghost:hover{border-color:#3A4160}
+  .meta{margin-top:18px;color:var(--muted);font-size:13px}
+  .meta b{color:#C9CEE0;font-weight:600}
+
+  /* section */
+  section{padding:64px 0}
+  h2{font-size:26px;font-weight:800;margin-bottom:8px}
+  .sub{color:var(--muted);font-size:15px;margin-bottom:34px}
+
+  /* shots */
+  .shots{display:flex;gap:26px;justify-content:center;flex-wrap:wrap}
+  .phone{width:270px;border-radius:26px;border:1px solid var(--line);
+         background:#0E121B;padding:10px;box-shadow:0 30px 60px -30px #000}
+  .phone img{width:100%;border-radius:18px;display:block}
+
+  /* cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+  .card h3{font-size:16px;margin-bottom:6px}
+  .card p{color:var(--muted);font-size:14px}
+  .ico{width:34px;height:34px;border-radius:10px;background:rgba(124,130,255,.16);
+       color:var(--acc);display:grid;place-items:center;font-size:17px;margin-bottom:14px}
+
+  /* steps */
+  .steps{counter-reset:s;display:grid;gap:14px}
+  .step{display:flex;gap:16px;align-items:flex-start;background:var(--card);
+        border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+  .step .n{flex:none;width:28px;height:28px;border-radius:50%;background:rgba(124,130,255,.16);
+           color:var(--acc);display:grid;place-items:center;font-weight:700;font-size:14px}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;
+         text-align:center;background:var(--card);border:1px solid var(--line);
+         border-radius:20px;padding:28px}
+  .stat b{display:block;font-size:32px;font-weight:800}
+  .stat span{color:var(--muted);font-size:13px}
+
+  /* log */
+  .log{display:grid;gap:12px}
+  .rel{display:flex;gap:16px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line)}
+  .rel:last-child{border-bottom:0}
+  .rel .v{flex:none;width:74px;font-weight:700;color:var(--acc);font-size:14px}
+  .rel .d{color:var(--muted);font-size:14px}
+
+  /* faq */
+  details{background:var(--card);border:1px solid var(--line);border-radius:14px;
+          padding:16px 20px;margin-bottom:10px}
+  details summary{cursor:pointer;font-weight:600;font-size:15px;list-style:none}
+  details summary::-webkit-details-marker{display:none}
+  details p{color:var(--muted);font-size:14px;margin-top:10px}
+
+  /* footer */
+  footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-size:13px}
+  footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .warn{color:#8B91A3;max-width:620px}
+
+  @media (max-width:640px){
+    nav .links{display:none}
+    header{padding:56px 0 40px}
+    section{padding:44px 0}
+    .phone{width:220px}
+  }
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <div class="logo"><span class="mark">»</span> SKIM</div>
+  <div class="links">
+    <a href="#shots">界面</a><a href="#features">功能</a>
+    <a href="#how">原理</a><a href="#log">更新</a><a href="#faq">常见问题</a>
+  </div>
+</div></nav>
+
+<header><div class="wrap hero">
+  <div class="kicker">SKIM · ANDROID</div>
+  <h1><span>掠过</span></h1>
+  <p class="lead">安静地跳过开屏广告。基于无障碍的本地工具，不联网、不截图、不上传任何数据。</p>
+  <div class="cta">
+    <a class="btn btn-main" href="download/skim-v5.1.apk">下载 APK · 152 KB</a>
+    <a class="btn btn-ghost" href="#how">先看原理</a>
+  </div>
+  <p class="meta">v5.1 · 2026-12-12 · 要求 <b>Android 8.0+</b> · 需要手动开启无障碍服务</p>
+</div></header>
+
+<section id="shots"><div class="wrap">
+  <h2>长这样</h2>
+  <p class="sub">暗色界面，两屏搞定：状态一眼可见，规则按应用单独开关。</p>
+  <div class="shots">
+    <div class="phone"><img src="img/shot-home.png" alt="掠过 主界面"></div>
+    <div class="phone"><img src="img/shot-list.png" alt="掠过 规则列表"></div>
+  </div>
+</div></section>
+
+<section id="features"><div class="wrap">
+  <h2>能力</h2>
+  <p class="sub">不是"看见广告就点"，而是按规则精确判断该不该点。</p>
+  <div class="grid">
+    <div class="card"><div class="ico">◈</div><h3>782 个应用规则</h3>
+      <p>合并四个社区订阅库，覆盖抖音、B站、小红书、美团、淘宝等常见应用。</p></div>
+    <div class="card"><div class="ico">⌁</div><h3>事件驱动</h3>
+      <p>监听窗口变化，不轮询、不截图，息屏即停，日常几乎不耗电。</p></div>
+    <div class="card"><div class="ico">◎</div><h3>分层关键词</h3>
+      <p>强关键词直接判；弱关键词必须同时满足"有广告锚点 + 位于角落 + 控件面积小"。</p></div>
+    <div class="card"><div class="ico">⊘</div><h3>黑名单防误触</h3>
+      <p>取消订单、删除、支付、退出登录等 25 类文案永不点击。</p></div>
+    <div class="card"><div class="ico">↻</div><h3>补点机制</h3>
+      <p>点一次没反应时，280ms 与 560ms 各补一次，最多三次，目标消失即停。</p></div>
+    <div class="card"><div class="ico">⚿</div><h3>零联网</h3>
+      <p>没有网络权限，没有统计 SDK，日志只存在本机，可随时导出或清空。</p></div>
+  </div>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <h2>原理</h2>
+  <p class="sub">三件事，全在你手机上完成。</p>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><div><b>开启无障碍服务</b><br>
+      <span style="color:var(--muted);font-size:14px">系统会把当前窗口的控件树交给它，这是 Android 提供的标准能力。</span></div></div>
+    <div class="step"><div class="n">2</div><div><b>按规则判断</b><br>
+      <span style="color:var(--muted);font-size:14px">在控件树里找"跳过/关闭广告"这类按钮，结合长度、位置、面积打分。</span></div></div>
+    <div class="step"><div class="n">3</div><div><b>点它</b><br>
+      <span style="color:var(--muted);font-size:14px">优先用控件自身的点击事件，失败时再注入一次坐标点击。</span></div></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="stats">
+    <div class="stat"><b>782</b><span>覆盖应用</span></div>
+    <div class="stat"><b>2212</b><span>文本规则</span></div>
+    <div class="stat"><b>2199</b><span>控件 ID</span></div>
+    <div class="stat"><b>0</b><span>网络请求</span></div>
+  </div>
+</div></section>
+
+<section id="log"><div class="wrap">
+  <h2>更新日志</h2>
+  <div class="log">
+    <div class="rel"><div class="v">v5.1</div><div class="d">中英文切换；启动时引导开启无障碍；修复规则列表首次打开空白。</div></div>
+    <div class="rel"><div class="v">v5.0</div><div class="d">回到中性界面，移除联名皮肤与动效；弹框重做，重置增加二次确认。</div></div>
+    <div class="rel"><div class="v">v3.0</div><div class="d">融合四个第三方订阅库，规则从 360 个应用扩到 782 个。</div></div>
+    <div class="rel"><div class="v">v2.1</div><div class="d">命中词收紧到 8 字，避免把整句误当成按钮。</div></div>
+    <div class="rel"><div class="v">v1.2</div><div class="d">扫描节流 + 日志聚合 + 延迟补扫，解决日志刷屏与响应慢。</div></div>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <h2>常见问题</h2>
+  <div style="margin-top:26px">
+    <details><summary>为什么装了还要手动开无障碍？</summary>
+      <p>Android 规定无障碍权限必须由用户在系统设置里手动授予，任何应用都不能绕过。首次启动会引导你跳转。</p></details>
+    <details><summary>会不会误点？</summary>
+      <p>有三道限制：文本超过 8 字不认；弱关键词必须同时满足锚点、角落、小面积三个条件；25 类危险文案进黑名单永不点击。仍然建议先观察几天日志。</p></details>
+    <details><summary>耗电吗？</summary>
+      <p>不截图、不轮询。只在窗口内容变化时扫描，且 120ms 内最多一次；屏幕熄灭后不工作。</p></details>
+    <details><summary>为什么有的应用跳不掉？</summary>
+      <p>规则是社区采样的控件特征，应用改版后会失效。另外纯图片、无文字的"跳过"按钮识别不到。</p></details>
+    <details><summary>会上架商店吗？</summary>
+      <p>这类工具在 Google Play 属于受限用途，暂以直接分发 APK 为主。</p></details>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="warn">
+    <b style="color:#C9CEE0">免责声明</b>：本工具仅供个人在自己设备上使用，不修改任何第三方应用。
+    规则来自公开社区数据，可能随应用更新失效。
+  </div>
+  <div>© 2026 Skim · 不联网 · 不收集数据</div>
+</div></footer>
+
+</body>
+</html>
